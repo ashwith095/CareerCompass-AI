@@ -7,6 +7,35 @@ CareerCompass AI is an AI-powered career guidance platform designed to help stud
 The platform combines resume analysis, job matching, local AI-powered career assistance, learning progress tracking, and career readiness assessment in one application.
 
 ---
+---
+
+## 📸 Application Screenshots
+
+### 1. Dashboard
+![CareerCompass AI Dashboard](assets/dashboard.png)
+
+### 2. Resume Analyzer
+![Resume Analyzer](assets/resume_analyzer.png)
+
+### 3. Job Matcher
+![Job Matcher](assets/job_matcher.png)
+
+### 4. Learning Roadmap
+![Learning Roadmap](assets/learning_roadmap.png)
+
+### 5. Skill Tracker
+![Skill Tracker](assets/skill_tracker.png)
+
+### 6. AI Career Assistant
+![AI Career Assistant](assets/ai_career_assistant.png)
+
+### 7. Career Recommendations
+![Career Recommendations](assets/career_recommendations.png)
+
+### 8. Career Readiness Assessment
+![Career Readiness](assets/career_readiness.png)
+
+---
 
 ## 🌟 Key Features
 
