@@ -1,0 +1,12 @@
+
+streamlit
+pandas
+numpy
+scikit-learn
+matplotlib
+plotly
+pypdf
+python-dotenv
+ollama
+reportlab
+pytest
