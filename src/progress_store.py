@@ -24,7 +24,7 @@ def init_db():
     with sqlite3.connect(DATABASE_PATH) as connection:
 
         connection.execute("""
-            CREATE TABLE IF NOT EXISTS skill_progress (
+            CREATE TABLE IF NOT EXISTS topic_progress (
                 topic_key TEXT PRIMARY KEY,
                 completed INTEGER NOT NULL DEFAULT 0,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -43,7 +43,7 @@ def save_topic_progress(topic_key, completed):
     with sqlite3.connect(DATABASE_PATH) as connection:
 
         connection.execute("""
-            INSERT INTO skill_progress (
+            INSERT INTO topic_progress (
                 topic_key,
                 completed,
                 updated_at
@@ -72,7 +72,7 @@ def load_topic_progress():
 
         rows = connection.execute("""
             SELECT topic_key, completed
-            FROM skill_progress
+            FROM topic_progress
         """).fetchall()
 
     return {
