@@ -1,6 +1,7 @@
 
 import streamlit as st
 import pandas as pd
+import plotly.graph_objects as go
 from pathlib import Path
 
 from src.resume_parser import extract_text_from_pdf
@@ -14,7 +15,7 @@ from src.database import (
     save_career_recommendation,
     load_career_recommendations
 )
-from src.ai_assistant import generate_career_guidance
+from src.ai_assistant import generate_career_guidance, stream_career_guidance
 from src.career_recommender import recommend_career_paths
 from src.pdf_report_generator import generate_career_pdf
 from src.assessment_report_generator import generate_assessment_pdf
@@ -60,99 +61,319 @@ if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
 # --------------------------------------------------
-# CUSTOM DESIGN
+# CUSTOM DESIGN - FUTURISTIC AI INTERFACE
 # --------------------------------------------------
 
 st.markdown("""
 <style>
 
+/* GLOBAL BACKGROUND */
+
 .stApp {
     background:
-        radial-gradient(circle at top left, #18264b 0%, transparent 35%),
-        linear-gradient(135deg, #080d1c 0%, #10172b 55%, #10102a 100%);
+        radial-gradient(
+            ellipse at 15% 10%,
+            rgba(37, 99, 235, 0.16),
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 85% 15%,
+            rgba(147, 51, 234, 0.15),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #070b18,
+            #10172b,
+            #10102a
+        );
+
     color: #f1f5f9;
 }
 
+/* MAIN CONTENT */
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1500px;
+}
+
+/* SIDEBAR */
+
 [data-testid="stSidebar"] {
-    background: #0b1120;
-    border-right: 1px solid #253252;
+    background: linear-gradient(
+        180deg,
+        #080e20,
+        #11132b
+    );
+
+    border-right: 1px solid rgba(99, 102, 241, 0.3);
 }
 
 [data-testid="stSidebar"] * {
     color: #e2e8f0;
 }
 
-.main-title {
-    font-size: 43px;
-    font-weight: 850;
-    letter-spacing: -1.5px;
-    color: #ffffff;
-    margin-bottom: 5px;
+/* HEADINGS */
+
+h1, h2, h3 {
+    color: #f8fafc;
+    font-weight: 750;
+    letter-spacing: -0.5px;
 }
 
+/* GRADIENT TEXT */
+
 .gradient-text {
-    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+    background: linear-gradient(
+        90deg,
+        #22d3ee,
+        #818cf8,
+        #c084fc
+    );
+
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
-.subtitle {
-    color: #a5b4cc;
-    font-size: 16px;
-    margin-bottom: 25px;
-}
+/* HERO SECTION */
 
 .hero {
-    padding: 30px;
-    border-radius: 22px;
-    background: linear-gradient(120deg, #172554, #312e81, #164e63);
-    border: 1px solid #475569;
+    padding: 35px;
+    border-radius: 24px;
+
+    background: linear-gradient(
+        120deg,
+        rgba(15, 30, 65, 0.98),
+        rgba(49, 30, 105, 0.94),
+        rgba(8, 80, 105, 0.92)
+    );
+
+    border: 1px solid rgba(103, 232, 249, 0.4);
+
+    box-shadow:
+        0 0 35px rgba(56, 189, 248, 0.12);
+
     margin-bottom: 25px;
 }
 
 .hero h1 {
     color: white;
-    font-size: 35px;
-    margin-bottom: 8px;
+    font-size: 36px;
+    font-weight: 850;
 }
 
 .hero p {
     color: #dbeafe;
     font-size: 16px;
+    line-height: 1.8;
 }
 
+/* DASHBOARD STAT CARDS */
+
 .stat-card {
-    background: linear-gradient(145deg, #17243d, #111827);
-    border: 1px solid #334766;
-    border-radius: 17px;
-    padding: 22px;
-    min-height: 135px;
+    background: linear-gradient(
+        135deg,
+        rgba(20, 30, 60, 0.92),
+        rgba(12, 18, 38, 0.98)
+    );
+
+    border: 1px solid rgba(56, 189, 248, 0.35);
+
+    border-radius: 20px;
+
+    padding: 24px;
+
+    min-height: 145px;
+
+    backdrop-filter: blur(18px);
+
+    box-shadow:
+        0 0 25px rgba(56, 189, 248, 0.07);
+
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+
+    border-color: #38bdf8;
+
+    box-shadow:
+        0 0 25px rgba(56, 189, 248, 0.2);
 }
 
 .stat-label {
-    color: #94a3b8;
+    color: #cbd5e1;
     font-size: 14px;
+    font-weight: 600;
 }
 
 .stat-value {
     color: #ffffff;
-    font-size: 31px;
-    font-weight: 800;
-    margin-top: 9px;
-}
-
-.section-card {
-    background: #121d32;
-    border: 1px solid #293b5c;
-    border-radius: 17px;
-    padding: 22px;
-    margin-bottom: 15px;
+    font-size: 36px;
+    font-weight: 850;
+    margin-top: 12px;
+    letter-spacing: -1px;
 }
 
 .small-muted {
     color: #94a3b8;
     font-size: 13px;
+    margin-top: 8px;
 }
+
+/* GLASSMORPHISM SECTION CARDS */
+
+.section-card {
+    background: linear-gradient(
+        145deg,
+        rgba(23, 36, 61, 0.96),
+        rgba(15, 23, 42, 0.96)
+    );
+
+    border: 1px solid rgba(96, 165, 250, 0.25);
+
+    border-radius: 20px;
+
+    padding: 25px;
+
+    margin-bottom: 20px;
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.18);
+
+    transition: all 0.3s ease;
+}
+
+.section-card:hover {
+    border-color: rgba(56, 189, 248, 0.7);
+
+    box-shadow:
+        0 10px 28px rgba(56, 189, 248, 0.12);
+}
+
+/* BUTTONS */
+
+.stButton > button {
+    background: linear-gradient(
+        110deg,
+        #2563eb,
+        #7c3aed
+    );
+
+    border: 1px solid rgba(103, 232, 249, 0.6);
+
+    border-radius: 12px;
+
+    color: white;
+
+    font-weight: 700;
+
+    padding: 10px 20px;
+
+    box-shadow:
+        0 0 15px rgba(59, 130, 246, 0.15);
+
+    transition: all 0.25s ease;
+}
+
+.stButton > button:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 0 22px rgba(56, 189, 248, 0.4);
+
+    border-color: #67e8f9;
+
+    color: white;
+}
+
+/* METRICS */
+
+div[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        #1e293b,
+        #17243d
+    );
+
+    border: 1px solid rgba(96, 165, 250, 0.3);
+
+    padding: 20px;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* INPUT FIELDS */
+
+.stTextInput input,
+.stTextArea textarea {
+    background: rgba(15, 23, 42, 0.85);
+
+    border: 1px solid rgba(96, 165, 250, 0.3);
+
+    border-radius: 12px;
+
+    color: white;
+}
+
+/* FILE UPLOADER */
+
+[data-testid="stFileUploader"] {
+    background: rgba(15, 23, 42, 0.7);
+
+    border: 1px dashed rgba(56, 189, 248, 0.5);
+
+    border-radius: 15px;
+
+    padding: 15px;
+}
+
+/* PROGRESS BAR */
+
+.stProgress > div > div > div {
+    background: linear-gradient(
+        90deg,
+        #06b6d4,
+        #6366f1,
+        #a855f7
+    );
+}
+
+/* EXPANDERS */
+
+[data-testid="stExpander"] {
+    background: rgba(15, 23, 42, 0.75);
+
+    border: 1px solid rgba(96, 165, 250, 0.25);
+
+    border-radius: 14px;
+}
+
+/* CHAT INTERFACE */
+
+[data-testid="stChatMessage"] {
+    background: rgba(23, 36, 61, 0.75);
+
+    border: 1px solid rgba(96, 165, 250, 0.2);
+
+    border-radius: 16px;
+
+    padding: 12px;
+}
+
+/* DIVIDERS */
+
+hr {
+    border-color: rgba(96, 165, 250, 0.25);
+}
+
+/* SUCCESS AND WARNING */
 
 .success-text {
     color: #4ade80;
@@ -164,29 +385,179 @@ st.markdown("""
     font-weight: 700;
 }
 
-.stButton > button {
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #080d1c;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
     border-radius: 10px;
-    border: 1px solid #38bdf8;
-    background: linear-gradient(90deg, #2563eb, #7c3aed);
-    color: white;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #38bdf8;
+}
+
+/* ==========================================
+   ADVANCED GENAI ANIMATIONS
+========================================== */
+
+/* Animated background glow */
+
+.stApp {
+    background-size: 200% 200%;
+    animation: none;
+}
+
+@keyframes backgroundFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Animated gradient headings */
+
+.gradient-text {
+    background: linear-gradient(
+        90deg,
+        #22d3ee,
+        #818cf8,
+        #c084fc,
+        #22d3ee
+    );
+
+    background-size: 300% auto;
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: gradientFlow 5s linear infinite;
+}
+
+@keyframes gradientFlow {
+    to {
+        background-position: 300% center;
+    }
+}
+
+/* Glowing dashboard cards */
+
+.stat-card {
+    animation: none;
+}
+
+@keyframes cardGlow {
+    from {
+        box-shadow: 0 0 8px rgba(56,189,248,0.05);
+    }
+
+    to {
+        box-shadow: 0 0 20px rgba(56,189,248,0.18);
+    }
+}
+
+/* Floating hero effect */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    animation: none;
+}
+
+@keyframes heroFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+/* AI status pulse */
+
+.ai-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #4ade80;
     font-weight: 700;
-    padding: 9px 18px;
+}
+
+.ai-status-dot {
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    min-height: 10px;
+    display: inline-block;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
+    flex-shrink: 0;
+}
+
+@keyframes statusPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Smooth card hover */
+
+.section-card,
+.stat-card {
+    transition: border-color 0.15s ease;
+}
+
+.section-card:hover,
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Animated buttons */
+
+.stButton > button {
+    background-size: 200% auto;
+    transition: all 0.3s ease;
 }
 
 .stButton > button:hover {
-    border-color: #67e8f9;
-    color: white;
+    background-position: right center;
 }
 
-div[data-testid="stMetric"] {
-    background: #17243d;
-    border: 1px solid #334766;
-    padding: 15px;
-    border-radius: 14px;
+/* Smooth page elements */
+
+[data-testid="stMetric"],
+[data-testid="stExpander"],
+[data-testid="stChatMessage"] {
+    transition: all 0.3s ease;
 }
 
-h1, h2, h3 {
-    color: #f8fafc;
+/* Respect reduced-motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 </style>
@@ -261,42 +632,73 @@ def create_analysis(resume_text, job_description=""):
 
 
 # --------------------------------------------------
-# SIDEBAR
+# SIDEBAR - CAREERCOMPASS AI
 # --------------------------------------------------
+
+NAVIGATION = [
+    "🏠 Dashboard",
+    "📄 Resume Analyzer",
+    "🎯 Job Matcher",
+    "🗺️ Learning Roadmap",
+    "📊 Skill Tracker",
+    "🤖 AI Career Assistant",
+    "🎯 Career Recommendations",
+    "ℹ️ About Project"
+]
 
 with st.sidebar:
 
-    st.markdown("## 🧭 CareerCompass AI")
-    st.caption("Your intelligent career companion")
+    st.markdown(
+        """
+        <div style="padding: 12px 0 20px 0;">
+            <div style="
+                font-size: 27px;
+                font-weight: 850;
+                color: #ffffff;
+            ">
+                🧭 CareerCompass <span style="color:#38bdf8;">AI</span>
+            </div>
+            <p style="
+                color: #94a3b8;
+                font-size: 11px;
+                letter-spacing: 1px;
+                margin-top: 5px;
+            ">
+                INTELLIGENT CAREER ECOSYSTEM
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     st.divider()
+
+    st.markdown("### NAVIGATION")
 
     page = st.radio(
-    "NAVIGATION",
-    [
-        "🏠 Dashboard",
-        "📄 Resume Analyzer",
-        "🎯 Job Matcher",
-        "🗺️ Learning Roadmap",
-        "📊 Skill Tracker",
-        "🤖 AI Career Assistant",
-        "🎯 Career Recommendations",
-        "ℹ️ About Project"
-    ],
-    label_visibility="visible"
-)
+        "Select Module",
+        NAVIGATION,
+        label_visibility="collapsed"
+    )
 
     st.divider()
 
-    st.markdown("### 🚀 Project Status")
-    st.caption("Core career analysis features")
+    st.markdown("### 🚀 SYSTEM STATUS")
+
+    st.markdown("""
+    <div class="ai-status">
+        <span class="ai-status-dot"></span>
+        Application Active
+    </div>
+    """, unsafe_allow_html=True)
 
     if get_analysis():
         st.success("Resume analysis available")
     else:
         st.info("Upload a resume to begin")
 
-    st.markdown("---")
+    st.divider()
+
     st.caption("CareerCompass AI | Portfolio Project")
 
 
@@ -308,12 +710,71 @@ with st.sidebar:
 if page == "🏠 Dashboard":
 
     st.markdown("""
-    <div class="hero">
-        <h1>🧭 Welcome to <span class="gradient-text">CareerCompass AI</span></h1>
-        <p>Your personal AI-powered career guidance and job readiness platform.</p>
-        <p>Analyze your skills. Discover career gaps. Build your future.</p>
-    </div>
-    """, unsafe_allow_html=True)
+<style>
+.ai-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 24px;
+    background: linear-gradient(
+        120deg,
+        rgba(15, 30, 65, 0.98),
+        rgba(49, 30, 105, 0.94),
+        rgba(8, 80, 105, 0.92)
+    );
+    border: 1px solid rgba(103, 232, 249, 0.4);
+    box-shadow: 0 0 35px rgba(56, 189, 248, 0.12);
+    margin-bottom: 28px;
+}
+
+.ai-badge {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    color: #67e8f9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.ai-hero h1 {
+    color: white;
+    font-size: 38px;
+    margin-top: 20px;
+    font-weight: 850;
+}
+
+.ai-hero p {
+    color: #dbeafe;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.ai-hero-glow {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -60px;
+    top: -70px;
+    border-radius: 50%;
+    background: rgba(34, 211, 238, 0.13);
+    filter: blur(45px);
+    pointer-events: none;
+}
+</style>
+
+<div class="ai-hero">
+    <div class="ai-hero-glow"></div>
+    <div class="ai-badge">✦ INTELLIGENT CAREER ECOSYSTEM</div>
+    <h1>Welcome to <span class="gradient-text">CareerCompass AI</span></h1>
+    <p>
+        Your future, powered by artificial intelligence.<br>
+        Analyze skills. Discover opportunities. Build your career.
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
     completed, total, percentage = get_progress_summary()
 
@@ -390,6 +851,85 @@ if page == "🏠 Dashboard":
 
     st.divider()
 
+    # ADVANCED CAREER READINESS GAUGE
+
+    st.markdown("### 🚀 Career Readiness Analytics")
+
+    gauge = go.Figure()
+
+    gauge.add_trace(go.Indicator(
+        mode="gauge",
+        value=readiness_score,
+
+        domain={
+            "x": [0, 1],
+            "y": [0, 1]
+        },
+
+        gauge={
+            "axis": {
+                "range": [0, 100],
+                "tickwidth": 1,
+                "tickcolor": "white"
+            },
+
+            "bar": {
+                "color": "#38bdf8",
+                "thickness": 0.25
+            },
+
+            "bgcolor": "rgba(0,0,0,0)",
+            "borderwidth": 1,
+            "bordercolor": "#475569",
+
+            "steps": [
+                {"range": [0, 40], "color": "#7f1d1d"},
+                {"range": [40, 70], "color": "#78350f"},
+                {"range": [70, 100], "color": "#14532d"}
+            ]
+        }
+    ))
+
+    gauge.add_annotation(
+        x=0.5,
+        y=0.35,
+        text=f"<b>{readiness_score}/100</b>",
+        showarrow=False,
+        font={
+            "size": 38,
+            "color": "white"
+        },
+        xref="paper",
+        yref="paper"
+    )
+
+    gauge.add_annotation(
+        x=0.5,
+        y=0.18,
+        text="Career Readiness",
+        showarrow=False,
+        font={
+            "size": 18,
+            "color": "white"
+        },
+        xref="paper",
+        yref="paper"
+    )
+
+    gauge.update_layout(
+        height=320,
+        margin=dict(l=40, r=40, t=30, b=20),
+        paper_bgcolor="rgba(0,0,0,0)",
+        font={"color": "white"}
+    )
+
+    st.plotly_chart(
+        gauge,
+        use_container_width=True,
+        config={"displayModeBar": False},
+        key="career_readiness_gauge_v2"
+    )
+
     # --------------------------------------------------
     # DASHBOARD STATISTICS
     # --------------------------------------------------
@@ -431,6 +971,90 @@ if page == "🏠 Dashboard":
             <div class="small-muted">Roadmap completion</div>
         </div>
         """, unsafe_allow_html=True)
+    @st.cache_data(show_spinner=False)
+    def prepare_skill_data(skills):
+
+        return pd.DataFrame({
+            "Skills": list(skills)
+        })
+
+    # --------------------------------------------------
+    # SKILL DISTRIBUTION ANALYTICS
+    # --------------------------------------------------
+
+    st.markdown("### 🧠 Your Skill Distribution")
+
+    if st.session_state.resume_skills:
+
+        skill_data = prepare_skill_data(
+    tuple(st.session_state.resume_skills)
+)
+
+        fig = go.Figure(go.Pie(
+            labels=skill_data["Skills"],
+            values=[1] * len(skill_data),
+            hole=0.55,
+            textinfo="label+percent"
+        ))
+
+        fig.update_layout(
+            height=380,
+            paper_bgcolor="rgba(0,0,0,0)",
+            font={"color": "white"},
+            showlegend=False
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    else:
+        st.info(
+            "Upload your resume to visualize your skill distribution."
+        )
+
+    # --------------------------------------------------
+    # LEARNING PROGRESS ANALYTICS
+    # --------------------------------------------------
+
+    st.markdown("### 📚 Learning Progress Analytics")
+
+    learning_fig = go.Figure(go.Pie(
+    labels=["Completed", "Remaining"],
+    values=[
+        completed,
+        max(total - completed, 0)
+    ],
+    hole=0.65,
+    marker=dict(
+        colors=["#38bdf8", "#293b5c"]
+    ),
+    textinfo="label+value"
+))
+
+    learning_fig.update_layout(
+        height=320,
+        paper_bgcolor="rgba(0,0,0,0)",
+        font={"color": "white"},
+        showlegend=True
+    )
+
+    st.plotly_chart(
+        learning_fig,
+        use_container_width=True
+    )
+
+    st.progress(percentage / 100)
+
+    st.caption(
+        f"You have completed {completed} out of {total} learning topics."
+    )
+    
+    st.progress(percentage / 100)
+    st.caption(
+        f"You have completed {completed} out of {total} learning topics."
+    )
 
     st.write("")
 
@@ -999,7 +1623,14 @@ elif page == "🤖 AI Career Assistant":
         If no resume information is available, ask the student
         to complete the Resume Analyzer first when relevant.
 
-        Keep the answer beginner-friendly and concise.
+                Provide a complete, well-structured answer.
+
+        Explain important concepts clearly.
+        Use headings, bullet points and examples when useful.
+        For step-by-step questions, explain every necessary step.
+
+        Avoid unnecessarily short answers.
+        Do not leave sentences or explanations unfinished.
         """
 
 
@@ -1017,7 +1648,9 @@ elif page == "🤖 AI Career Assistant":
 
             with st.spinner("🧠 CareerCompass AI is thinking..."):
 
-                answer = generate_career_guidance(full_prompt)
+                answer = st.write_stream(
+    stream_career_guidance(full_prompt)
+)
 
             if answer.startswith("CareerCompass AI Error:"):
                 st.error(answer)
