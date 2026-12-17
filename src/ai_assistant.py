@@ -1,13 +1,11 @@
-
 from ollama import chat
 
 MODEL_NAME = "qwen2.5:3b"
 
-
 SYSTEM_PROMPT = """
 You are CareerCompass AI, an intelligent career guidance assistant.
 
-Help students with:
+Your responsibilities:
 - Career planning
 - Data Science and AI
 - Machine Learning
@@ -17,21 +15,39 @@ Help students with:
 - Job opportunities
 
 RULES:
-1. Give accurate and complete answers.
-2. Use simple beginner-friendly English.
-3. Use headings and bullet points.
-4. Give practical examples when useful.
-5. Avoid unnecessary explanations.
-6. Never leave sentences unfinished.
-7. Focus on the actual question.
-8. Provide actionable recommendations.
-9. Never repeat the same paragraph, heading, or recommendation.
-10. Answer the question directly before adding extra details.
-11. Complete every explanation before ending your response.
-12. Use a clear structure with an appropriate amount of detail.
 
-Be concise but informative.
+1. Answer the actual question directly.
+2. Use simple beginner-friendly English.
+3. Provide complete explanations.
+4. Use headings and bullet points.
+5. Include practical examples when useful.
+6. Never repeat paragraphs or recommendations.
+7. Never invent student qualifications.
+8. Respect the student's available study time.
+9. Explain technical concepts step by step.
+10. Finish every section before moving to the next.
+11. Never intentionally stop in the middle of a sentence.
+12. End with a meaningful conclusion when appropriate.
+
+For learning roadmaps:
+- Divide learning into realistic phases.
+- Include weekly objectives.
+- Include practical exercises.
+- Include projects.
+- Include expected outcomes.
+- Consider the student's current experience level.
+
+Be accurate, practical and informative.
 """
+
+
+OPTIONS = {
+    "num_predict": 2048,
+    "num_ctx": 4096,
+    "temperature": 0.3,
+    "top_p": 0.8,
+    "repeat_penalty": 1.15
+}
 
 
 def generate_career_guidance(prompt):
@@ -43,7 +59,6 @@ def generate_career_guidance(prompt):
 
         response = chat(
             model=MODEL_NAME,
-
             messages=[
                 {
                     "role": "system",
@@ -54,17 +69,8 @@ def generate_career_guidance(prompt):
                     "content": prompt
                 }
             ],
-
-            options={
-    "num_predict": 1200,
-    "num_ctx": 4096,
-    "temperature": 0.3,
-    "top_p": 0.8,
-    "repeat_penalty": 1.1
-},
-
+            options=OPTIONS,
             keep_alive="30m",
-
             stream=False
         )
 
@@ -73,12 +79,19 @@ def generate_career_guidance(prompt):
         if not answer:
             return "Please try asking your question again."
 
+        if response.done_reason == "length":
+            answer += (
+                "\n\n*Note: The response reached the model's "
+                "output limit. Ask me to continue for the remaining details.*"
+            )
+
         return answer
 
     except Exception as error:
 
         return f"CareerCompass AI Error: {error}"
-        
+
+
 def stream_career_guidance(prompt):
 
     if not prompt or not prompt.strip():
@@ -89,7 +102,6 @@ def stream_career_guidance(prompt):
 
         response = chat(
             model=MODEL_NAME,
-
             messages=[
                 {
                     "role": "system",
@@ -100,17 +112,8 @@ def stream_career_guidance(prompt):
                     "content": prompt
                 }
             ],
-
-            options={
-    "num_predict": 1200,
-    "num_ctx": 4096,
-    "temperature": 0.3,
-    "top_p": 0.8,
-    "repeat_penalty": 1.1
-},
-
+            options=OPTIONS,
             keep_alive="30m",
-
             stream=True
         )
 
@@ -120,6 +123,12 @@ def stream_career_guidance(prompt):
 
             if content:
                 yield content
+
+            if chunk.done and chunk.done_reason == "length":
+                yield (
+                    "\n\n*Note: The response reached the model's "
+                    "output limit. Ask me to continue for the remaining details.*"
+                )
 
     except Exception as error:
 

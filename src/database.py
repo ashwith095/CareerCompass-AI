@@ -59,6 +59,21 @@ def initialize_database():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS student_profile (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            education TEXT DEFAULT '',
+            career_goal TEXT DEFAULT '',
+            experience_level TEXT DEFAULT '',
+            technical_skills TEXT DEFAULT '',
+            learning_preference TEXT DEFAULT '',
+            daily_study_time TEXT DEFAULT '',
+            interests TEXT DEFAULT '',
+            career_preferences TEXT DEFAULT '',
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     connection.commit()
 
     connection.close()
@@ -191,3 +206,94 @@ def clear_chat_history():
 
     connection.commit()
     connection.close()
+
+    # ------------------------------------------
+# STUDENT PROFILE MANAGEMENT
+# ------------------------------------------
+
+def save_student_profile(profile):
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO student_profile (
+            id,
+            education,
+            career_goal,
+            experience_level,
+            technical_skills,
+            learning_preference,
+            daily_study_time,
+            interests,
+            career_preferences,
+            updated_at
+        )
+        VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+
+        ON CONFLICT(id)
+        DO UPDATE SET
+            education = excluded.education,
+            career_goal = excluded.career_goal,
+            experience_level = excluded.experience_level,
+            technical_skills = excluded.technical_skills,
+            learning_preference = excluded.learning_preference,
+            daily_study_time = excluded.daily_study_time,
+            interests = excluded.interests,
+            career_preferences = excluded.career_preferences,
+            updated_at = CURRENT_TIMESTAMP
+    """, (
+        profile.get("education", ""),
+        profile.get("career_goal", ""),
+        profile.get("experience_level", ""),
+        profile.get("technical_skills", ""),
+        profile.get("learning_preference", ""),
+        profile.get("daily_study_time", ""),
+        profile.get("interests", ""),
+        profile.get("career_preferences", "")
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+def load_student_profile():
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT
+            education,
+            career_goal,
+            experience_level,
+            technical_skills,
+            learning_preference,
+            daily_study_time,
+            interests,
+            career_preferences
+        FROM student_profile
+        WHERE id = 1
+    """)
+
+    record = cursor.fetchone()
+
+    connection.close()
+
+    if not record:
+        return {}
+
+    fields = [
+        "education",
+        "career_goal",
+        "experience_level",
+        "technical_skills",
+        "learning_preference",
+        "daily_study_time",
+        "interests",
+        "career_preferences"
+    ]
+
+    return dict(zip(fields, record))

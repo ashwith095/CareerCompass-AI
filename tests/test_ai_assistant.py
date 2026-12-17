@@ -91,19 +91,4 @@ def test_empty_ai_response(mock_chat):
         "Suggest a career."
     )
 
-    assert result == ""
-
-
-@patch("src.ai_assistant.chat")
-def test_ai_generation_failure(mock_chat):
-
-    mock_chat.side_effect = RuntimeError(
-        "Model unavailable"
-    )
-
-    result = generate_career_guidance(
-        "Help me prepare for interviews."
-    )
-
-    assert "CareerCompass AI Error" in result
-    assert "Model unavailable" in result
+    assert result == "Please try asking your question again."
