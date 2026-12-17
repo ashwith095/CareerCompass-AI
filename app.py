@@ -13,7 +13,10 @@ from src.database import (
     save_progress,
     load_progress,
     save_career_recommendation,
-    load_career_recommendations
+    load_career_recommendations,
+    save_chat_message,
+    load_chat_history,
+    clear_chat_history
 )
 from src.ai_assistant import generate_career_guidance, stream_career_guidance
 from src.career_recommender import recommend_career_paths
@@ -58,7 +61,7 @@ if "roadmap" not in st.session_state:
     st.session_state.roadmap = []
 
 if "chat_history" not in st.session_state:
-    st.session_state.chat_history = []
+    st.session_state.chat_history = load_chat_history(limit=50)
 
 # --------------------------------------------------
 # CUSTOM DESIGN - FUTURISTIC AI INTERFACE
@@ -1527,6 +1530,7 @@ elif page == "🤖 AI Career Assistant":
 
     with col2:
         if st.button("🗑️ Clear Chat", use_container_width=True):
+            clear_chat_history()
             st.session_state.chat_history = []
             st.rerun()
 
@@ -1635,6 +1639,7 @@ elif page == "🤖 AI Career Assistant":
 
 
         # Save user message
+        save_chat_message("user", user_prompt)
         st.session_state.chat_history.append({
             "role": "user",
             "content": user_prompt
@@ -1654,10 +1659,9 @@ elif page == "🤖 AI Career Assistant":
 
             if answer.startswith("CareerCompass AI Error:"):
                 st.error(answer)
-            else:
-                st.markdown(answer)
 
         # Save assistant response
+        save_chat_message("assistant", answer)
         st.session_state.chat_history.append({
             "role": "assistant",
             "content": answer

@@ -25,6 +25,10 @@ RULES:
 6. Never leave sentences unfinished.
 7. Focus on the actual question.
 8. Provide actionable recommendations.
+9. Never repeat the same paragraph, heading, or recommendation.
+10. Answer the question directly before adding extra details.
+11. Complete every explanation before ending your response.
+12. Use a clear structure with an appropriate amount of detail.
 
 Be concise but informative.
 """
@@ -52,11 +56,12 @@ def generate_career_guidance(prompt):
             ],
 
             options={
-                "num_predict": 350,
-                "num_ctx": 2048,
-                "temperature": 0.3,
-                "top_p": 0.8
-            },
+    "num_predict": 1200,
+    "num_ctx": 4096,
+    "temperature": 0.3,
+    "top_p": 0.8,
+    "repeat_penalty": 1.1
+},
 
             keep_alive="30m",
 
@@ -97,11 +102,12 @@ def stream_career_guidance(prompt):
             ],
 
             options={
-                "num_predict": 350,
-                "num_ctx": 2048,
-                "temperature": 0.3,
-                "top_p": 0.8
-            },
+    "num_predict": 1200,
+    "num_ctx": 4096,
+    "temperature": 0.3,
+    "top_p": 0.8,
+    "repeat_penalty": 1.1
+},
 
             keep_alive="30m",
 

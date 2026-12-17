@@ -50,6 +50,15 @@ def initialize_database():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS conversation_memory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     connection.commit()
 
     connection.close()
@@ -128,3 +137,57 @@ def load_career_recommendations():
     connection.close()
 
     return records
+# SAVE CHAT MESSAGE
+
+def save_chat_message(role, content):
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO conversation_memory (role, content)
+        VALUES (?, ?)
+    """, (role, content))
+
+    connection.commit()
+    connection.close()
+
+
+# LOAD CHAT HISTORY
+
+def load_chat_history(limit=50):
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT role, content
+        FROM conversation_memory
+        ORDER BY id DESC
+        LIMIT ?
+    """, (limit,))
+
+    records = cursor.fetchall()
+
+    connection.close()
+
+    return [
+        {"role": role, "content": content}
+        for role, content in reversed(records)
+    ]
+
+
+# CLEAR CHAT HISTORY
+
+def clear_chat_history():
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("DELETE FROM conversation_memory")
+
+    connection.commit()
+    connection.close()
