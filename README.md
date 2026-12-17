@@ -17,34 +17,34 @@ The application integrates Python, Machine Learning, Streamlit, SQLite, and loca
 - **Career Readiness:** Evaluate career preparation progress.
 - **PDF Reports:** Generate downloadable career and assessment reports.
 
-## 🖥️ Application Screenshots
+## Application Screenshots
 
 ### 1. Dashboard
-![Dashboard](assets/dashboard.png)
+![Dashboard](screenshots/dashboard.png)
 
 ### 2. Student Profile
-![Student Profile](assets/student_profile.png)
+![Student Profile](screenshots/student_profile.png)
 
 ### 3. Resume Analyzer
-![Resume Analyzer](assets/resume_analyzer.png)
+![Resume Analyzer](screenshots/resume_analyzer.png)
 
 ### 4. Job Matcher
-![Job Matcher](assets/job_matcher.png)
+![Job Matcher](screenshots/job_matcher.png)
 
 ### 5. Learning Roadmap
-![Learning Roadmap](assets/learning_roadmap.png)
+![Learning Roadmap](screenshots/learning_roadmap.png)
 
 ### 6. Skill Tracker
-![Skill Tracker](assets/skill_tracker.png)
+![Skill Tracker](screenshots/skill_tracker.png)
 
 ### 7. Career Recommendations
-![Career Recommendations](assets/career_recommendations.png)
+![Career Recommendations](screenshots/career_recommendations.png)
 
 ### 8. AI Career Assistant
-![AI Career Assistant](assets/ai_career_assistant.png)
+![AI Career Assistant](screenshots/ai_career_assistant.png)
 
 ### 9. Career Readiness
-![Career Readiness](assets/career_readiness.png)
+![Career Readiness](screenshots/career_readiness.png)
 
 ## 🛠️ Technology Stack
 
