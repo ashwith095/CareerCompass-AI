@@ -10,3 +10,4 @@ python-dotenv
 ollama
 reportlab
 pytest
+groq
