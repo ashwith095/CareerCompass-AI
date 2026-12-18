@@ -22,3 +22,38 @@ htmlcov/
 
 # Local project backup scripts
 *_backup.py
+
+# Python virtual environments
+.venv/
+.venv312/
+.venv-deploy/
+
+# Environment configuration
+.env
+.env.*
+!.env.example
+
+# Streamlit configuration
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and uploads
+*.db
+*.sqlite
+*.sqlite3
+data/uploads/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Local backups
+*_backup.py
