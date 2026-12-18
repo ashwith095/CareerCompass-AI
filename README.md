@@ -1,23 +1,60 @@
 # 🚀 CareerCompass AI
 ### AI-Powered Career Guidance Platform
 
-CareerCompass AI is an intelligent career guidance platform designed to help students explore career opportunities, analyze resumes, identify skill gaps, generate personalized learning roadmaps, and receive AI-powered career guidance.
+CareerCompass AI is an intelligent, AI-powered career guidance platform designed to help students explore career opportunities, analyze resumes, identify skill gaps, build personalized learning roadmaps, track skill development, and receive AI-powered career guidance.
 
-The application integrates Python, Machine Learning, Streamlit, SQLite, and locally running Large Language Models to provide an integrated career development experience.
+The platform combines Python, Machine Learning, Streamlit, SQLite, and Large Language Models to provide an integrated career development experience.
+
+🌐 **Live Application:** https://careercompass-ai-ddttpqkwrscuzzuyzm5jdj.streamlit.app/
+
+💻 **GitHub Repository:** https://github.com/ashwith095/CareerCompass-AI
+
+---
 
 ## ✨ Key Features
 
-- **Student Profile:** Store educational background, career goals, technical skills, and learning preferences.
-- **Resume Analyzer:** Extract resume information and identify technical skills.
-- **Job Matcher:** Compare resume skills with job descriptions and calculate skill-match percentages.
-- **Learning Roadmap:** Generate structured learning plans and track progress.
-- **Skill Tracker:** Monitor completed learning topics and skill development.
-- **Career Recommendations:** Explore suitable career paths based on student information.
-- **AI Career Assistant:** Receive personalized career guidance using Ollama and Qwen 2.5.
-- **Career Readiness:** Evaluate career preparation progress.
-- **PDF Reports:** Generate downloadable career and assessment reports.
+| Feature | Description |
+|---|---|
+| Student Profile | Manage educational background, career goals, technical skills, and learning preferences. |
+| Resume Analyzer | Extract resume information and identify technical skills from uploaded PDF resumes. |
+| Job Matcher | Compare resume skills against job descriptions and calculate skill-match percentages. |
+| Learning Roadmap | Generate structured learning plans with objectives, exercises, and projects. |
+| Skill Tracker | Monitor completed learning topics and track skill development progress. |
+| Career Recommendations | Explore suitable career paths based on student information and skills. |
+| AI Career Assistant | Receive personalized AI-powered career guidance and learning assistance. |
+| Career Readiness | Evaluate career preparation progress using a readiness score. |
+| PDF Reports | Generate downloadable career and assessment reports. |
 
-## Application Screenshots
+---
+
+## 🤖 AI Integration
+
+CareerCompass AI uses a hybrid AI architecture supporting both local and cloud-based AI models.
+
+### 1. Local AI – Ollama
+
+- Runtime: Ollama
+- Model: Qwen 2.5 3B
+- Runs locally on the user's computer.
+- Supports AI-powered career guidance without requiring a cloud AI API key.
+
+### 2. Cloud AI – Groq
+
+- API Provider: Groq
+- Model: OpenAI GPT-OSS 20B
+- Supports cloud-based AI responses.
+- Uses secure API key configuration through environment variables or Streamlit Secrets.
+
+### Hybrid AI Architecture
+
+- When a Groq API key is configured, the application uses Groq.
+- When no Groq API key is available, the application falls back to local Ollama.
+
+This architecture allows the application to support both local development and cloud deployment.
+
+---
+
+## 📸 Application Screenshots
 
 ### 1. Dashboard
 ![Dashboard](screenshots/dashboard.png)
@@ -46,34 +83,41 @@ The application integrates Python, Machine Learning, Streamlit, SQLite, and loca
 ### 9. Career Readiness
 ![Career Readiness](screenshots/career_readiness.png)
 
+---
+
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Programming Language | Python |
-| Frontend | Streamlit |
+| Frontend and Application Framework | Streamlit |
 | Machine Learning | Scikit-learn |
 | Data Processing | Pandas, NumPy |
-| Visualization | Matplotlib |
-| AI Integration | Ollama, Qwen 2.5 |
+| Data Visualization | Matplotlib |
+| Local AI Integration | Ollama, Qwen 2.5 3B |
+| Cloud AI Integration | Groq API, OpenAI GPT-OSS 20B |
 | Database | SQLite |
 | PDF Processing | pypdf, ReportLab |
 | Testing | Pytest |
 | Version Control | Git, GitHub |
+| Deployment | Streamlit Community Cloud |
 
-## 💻 Installation Instructions
+---
+
+## 💻 Installation and Setup
 
 ### Prerequisites
 
 - Python 3.10 or later
 - Git
 - Visual Studio Code (recommended)
-- Ollama
+- Ollama for local AI functionality
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ashwith095/CareerCompass-AI.git
+
 cd CareerCompass-AI
 ```
 
@@ -97,41 +141,69 @@ Windows PowerShell:
 python -m pip install -r requirements.txt
 ```
 
-### 5. Install the AI Model
+### 5. Configure Local AI
 
-Install Ollama and download Qwen 2.5:
+Install Ollama and download the Qwen 2.5 3B model:
 
 ```bash
 ollama pull qwen2.5:3b
 ```
 
-Make sure Ollama is running locally.
+Ensure Ollama is running locally.
 
-### 6. Launch the Application
+### 6. Configure Optional Groq Cloud AI
+
+Create a Groq API key through the Groq Console.
+
+For local PowerShell testing, configure the key as an environment variable:
+
+```powershell
+$env:GROQ_API_KEY="your_groq_api_key"
+```
+
+For Streamlit Community Cloud, configure the key in the application's Secrets settings:
+
+```toml
+GROQ_API_KEY = "your_groq_api_key"
+```
+
+**Security:** Never commit API keys, `.env` files containing secrets, or Streamlit secrets files to GitHub.
+
+### 7. Launch the Application
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Open your browser and navigate to:
+Open your browser:
 
 ```text
 http://localhost:8501
 ```
 
+---
+
 ## 🧪 Testing
 
-Run the automated test suite:
+CareerCompass AI includes an automated test suite to verify important application functionality.
+
+### Run All Tests
 
 ```bash
 python -m pytest -v
 ```
 
-Check Python syntax:
+### Test Results
+
+**69 tests passed successfully.**
+
+### Check Python Syntax
 
 ```bash
 python -m compileall app.py src tests
 ```
+
+---
 
 ## 📂 Project Structure
 
@@ -154,31 +226,58 @@ CareerCompass-AI/
 │   ├── test_pdf_reports.py
 │   └── other test modules
 │
-├── assets/
-│   └── Application screenshots
+├── screenshots/
+│   ├── dashboard.png
+│   ├── student_profile.png
+│   ├── resume_analyzer.png
+│   ├── job_matcher.png
+│   ├── learning_roadmap.png
+│   ├── skill_tracker.png
+│   ├── career_recommendations.png
+│   ├── ai_career_assistant.png
+│   └── career_readiness.png
 │
-└── data/
-    └── careercompass.db
+├── assets/
+│   └── Application assets
+│
+├── data/
+│   └── careercompass.db
+│
+└── .streamlit/
+    └── config.toml
 ```
+
+---
 
 ## 🎯 Project Objective
 
-The primary objective of CareerCompass AI is to simplify career planning for students by combining resume analysis, skill assessment, career recommendations, personalized learning roadmaps, and AI-powered assistance in one platform.
+The primary objective of CareerCompass AI is to simplify career planning for students by bringing resume analysis, skill assessment, career recommendations, personalized learning roadmaps, progress tracking, and AI-powered assistance together in a single platform.
+
+The project demonstrates the practical integration of application development, machine learning concepts, database management, and Large Language Models.
+
+---
 
 ## 🔮 Future Enhancements
 
 - Advanced career recommendation algorithms.
-- Improved AI response speed.
+- Integration with real-time job opportunities.
 - Additional machine learning models.
-- Expanded job-market integration.
-- Enhanced user interface and experience.
+- Enhanced AI response quality and performance.
+- More personalized learning recommendations.
+- Improved user interface and experience.
+
+---
 
 ## 👨‍💻 Developer
 
 **Ashwith Kumar**
 
+B.Tech – Computer Science and Engineering (Data Science)
+
 GitHub: https://github.com/ashwith095
 
 ---
 
-*CareerCompass AI – Your Intelligent Career Companion.*
+⭐ If you find this project interesting, consider giving the repository a star!
+
+**CareerCompass AI – Your Intelligent Career Companion.**

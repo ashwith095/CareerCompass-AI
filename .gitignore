@@ -1,46 +1,22 @@
-
-.venv/
-__pycache__/
-*.pyc
-.env
-data/uploads/
-.streamlit/secrets.toml
-
-# Pytest and testing cache
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Database files and local backups
-*.db
-*.sqlite
-*.sqlite3
-
-# Python logs and temporary files
-*.log
-*.tmp
-
-# Local project backup scripts
-*_backup.py
-
 # Python virtual environments
 .venv/
 .venv312/
 .venv-deploy/
 
-# Environment configuration
-.env
-.env.*
-!.env.example
-
-# Streamlit configuration
-.streamlit/secrets.toml
-
 # Python cache
 __pycache__/
 *.py[cod]
 
-# Testing
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Streamlit local configuration
+# Keep config.toml and secrets.toml.example tracked.
+
+# Testing and coverage
 .pytest_cache/
 .coverage
 htmlcov/
@@ -55,5 +31,7 @@ data/uploads/
 *.log
 *.tmp
 
-# Local backups
+# Local backup files
 *_backup.py
+requirements_before_deployment.txt
+src/ai_assistant_before_deployment.py
